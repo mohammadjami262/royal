@@ -2,6 +2,17 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
+  modules: ['@nuxtjs/supabase'],
+  supabase: {
+    url: process.env.NUXT_SUPABASE_URL || '',
+    key: process.env.NUXT_SUPABASE_KEY || '',
+    serviceKey: process.env.NUXT_SUPABASE_SECRET_KEY || '',
+    redirectOptions: {
+      login: '/login',
+      callback: '/confirm',
+      exclude: ['/login', '/register', '/', '/menu', '/gallery', '/about', '/contact', '/reviews', '/reservation', '/order'],
+    },
+  },
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [

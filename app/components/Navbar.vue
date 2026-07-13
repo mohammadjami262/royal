@@ -30,7 +30,8 @@ const links = [
   { label: 'Reservation', to: '/reservation' },
   { label: 'Reviews', to: '/reviews' },
   { label: 'Gallery', to: '/gallery' },
-  { label: 'Contact', to: '/contact' }
+  { label: 'Contact', to: '/contact' },
+  { label: 'Sign In', to: '/login' }
 ]
 
 const isMenuOpen = ref(false)

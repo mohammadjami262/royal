@@ -40,6 +40,25 @@
               <p class="text-stone-300">{{ selectedItem.allergens }}</p>
             </div>
 
+            <!-- Customer Information -->
+            <div class="bg-[#17100b]/60 border border-stone-800 rounded-[1rem] p-6 mb-6">
+              <h3 class="text-xl font-semibold text-amber-300 mb-4">Customer Information</h3>
+              <div class="space-y-4">
+                <div>
+                  <label class="block text-stone-300 text-sm font-semibold mb-2">Your Name</label>
+                  <input v-model="customerName" type="text" required class="w-full bg-[#24150d] border border-stone-700 text-[#f8ebd8] px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" placeholder="Full Name" />
+                </div>
+                <div>
+                  <label class="block text-stone-300 text-sm font-semibold mb-2">Delivery Address</label>
+                  <input v-model="customerAddress" type="text" required class="w-full bg-[#24150d] border border-stone-700 text-[#f8ebd8] px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" placeholder="Street, City, Zip Code" />
+                </div>
+                <div>
+                  <label class="block text-stone-300 text-sm font-semibold mb-2">Phone Number</label>
+                  <input v-model="customerPhone" type="tel" required class="w-full bg-[#24150d] border border-stone-700 text-[#f8ebd8] px-4 py-3 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-amber-600" placeholder="Phone Number" />
+                </div>
+              </div>
+            </div>
+
             <!-- Quantity Section -->
             <div class="mb-6">
               <label class="block text-stone-300 font-semibold mb-3">Quantity</label>
@@ -75,6 +94,10 @@
                 rows="5"
               ></textarea>
             </div>
+
+            <p v-if="orderError" class="rounded-xl border border-red-900/60 bg-red-950/30 px-4 py-3 text-sm text-red-200">
+              {{ orderError }}
+            </p>
           </div>
 
           <!-- Order Summary -->
@@ -144,6 +167,12 @@
                 <p class="text-stone-400 text-sm">Total Amount</p>
                 <p class="text-amber-300 text-2xl font-bold">${{ totalPrice }}</p>
               </div>
+              <div>
+                <p class="text-stone-400 text-sm">Delivering to</p>
+                <p class="text-[#f8ebd8] text-lg font-semibold">{{ customerName }}</p>
+                <p class="text-stone-300">{{ customerAddress }}</p>
+                <p class="text-stone-300">{{ customerPhone }}</p>
+              </div>
               <div v-if="specialRequests" class="pt-4 border-t border-stone-700">
                 <p class="text-stone-400 text-sm">Special Requests</p>
                 <p class="text-stone-300 text-sm mt-2">{{ specialRequests }}</p>
@@ -183,93 +212,24 @@ const router = useRouter()
 const quantity = ref(1)
 const specialRequests = ref('')
 const orderPlaced = ref(false)
+const orderError = ref('')
+const customerName = ref('')
+const customerAddress = ref('')
+const customerPhone = ref('')
 
-const allMenuItems = [
-  {
-    name: 'Velvet Lobster Bisque',
-    price: '$24',
-    description: 'Silky bisque with sherry cream and a delicate tarragon finish. A classic preparation that melts on the palate.',
-    ingredients: 'Maine lobster, heavy cream, sherry, tarragon, butter, fish stock',
-    allergens: 'Shellfish, Dairy, Sulfites',
-    image: 'https://images.unsplash.com/photo-1547592180-85f173990554?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Herb-Crusted Filet',
-    price: '$38',
-    description: 'Prime filet mignon with an herb crust. Served with black garlic jus and truffle pommes Anna for an unforgettable experience.',
-    ingredients: 'Prime beef filet, fresh herbs, black garlic, truffle oil, potatoes',
-    allergens: 'Dairy, Gluten',
-    image: 'https://images.unsplash.com/photo-1558030006-450675393462?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Golden Pear Tart',
-    price: '$16',
-    description: 'Delicate pastry with caramelized pears, vanilla bean cream, and almond caramel. A perfect ending to your meal.',
-    ingredients: 'Puff pastry, pears, vanilla bean, almond, caramel, cream',
-    allergens: 'Gluten, Dairy, Nuts (Almonds), Eggs',
-    image: 'https://images.unsplash.com/photo-1488477181946-6428a0291777?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Truffle Wild Mushroom Risotto',
-    price: '$28',
-    description: 'Creamy arborio rice with porcini, shaved truffle, and aged parmesan. An Italian classic elevated to new heights.',
-    ingredients: 'Arborio rice, porcini mushrooms, truffle oil, parmesan, white wine, vegetable stock',
-    allergens: 'Dairy, Gluten (may contain)',
-    image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Citrus Cured Salmon',
-    price: '$22',
-    description: 'Thinly sliced wild salmon cured in citrus and dill, served with rye crisps and crème fraîche. Fresh and refined.',
-    ingredients: 'Wild salmon, lemon, lime, dill, sea salt, rye, crème fraîche',
-    allergens: 'Fish, Dairy, Gluten',
-    image: 'https://images.unsplash.com/photo-1543353071-087092ec393a?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Charred Brussels & Pancetta',
-    price: '$14',
-    description: 'Crisp brussels sprouts tossed with pancetta and a bright lemon vinaigrette. Simple yet sophisticated.',
-    ingredients: 'Brussels sprouts, pancetta, lemon, olive oil, shallots',
-    allergens: 'None',
-    image: 'https://images.unsplash.com/photo-1542444459-db1b0f5c1d7b?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Saffron Seafood Paella',
-    price: '$34',
-    description: 'Aromatic saffron rice loaded with prawns, mussels, calamari, and seasonal vegetables. A Spanish treasure.',
-    ingredients: 'Short-grain rice, saffron, prawns, mussels, calamari, tomatoes, bell peppers, onions, garlic',
-    allergens: 'Shellfish, Seafood',
-    image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Rosemary Lamb Chops',
-    price: '$36',
-    description: 'Grilled lamb chops infused with rosemary and thyme. Served with rosemary jus and roasted baby vegetables.',
-    ingredients: 'Lamb chops, rosemary, thyme, garlic, baby vegetables, lamb stock',
-    allergens: 'None',
-    image: 'https://images.unsplash.com/photo-1604908177522-8b1b2ea0f0d9?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    name: 'Dark Chocolate Mousse',
-    price: '$12',
-    description: 'Rich dark chocolate mousse with sea salt crumble and candied orange. An elegant and decadent finale.',
-    ingredients: 'Dark chocolate, eggs, cream, butter, sea salt, orange zest, sugar',
-    allergens: 'Dairy, Eggs, Nuts (may contain)',
-    image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=80'
-  }
-]
+const { data: menuData } = await useFetch('/api/menu', {
+  default: () => [],
+})
 
 const selectedItem = ref(null)
 
 onMounted(() => {
-  // Get the item name from route query
   const itemName = router.currentRoute.value.query.item
-  
-  if (itemName) {
-    selectedItem.value = allMenuItems.find(item => item.name === itemName)
+
+  if (itemName && menuData.value) {
+    selectedItem.value = menuData.value.find(item => item.name === itemName)
   }
 
-  // If no item found, redirect to menu
   if (!selectedItem.value) {
     router.push('/menu')
   }
@@ -290,7 +250,30 @@ const decreaseQuantity = () => {
   }
 }
 
-const completeOrder = () => {
-  orderPlaced.value = true
+const completeOrder = async () => {
+  if (!selectedItem.value) return
+
+  orderError.value = ''
+
+  if (!customerName.value || !customerAddress.value || !customerPhone.value) {
+    orderError.value = 'Please fill in your name, address, and phone number.'
+    return
+  }
+
+  try {
+    await $fetch('/api/orders', {
+      method: 'POST',
+      body: {
+        name: customerName.value,
+        address: customerAddress.value,
+        phone_number: customerPhone.value,
+        menu_id: selectedItem.value.id,
+      },
+    })
+
+    orderPlaced.value = true
+  } catch (error) {
+    orderError.value = 'We could not place your order. Please try again.'
+  }
 }
 </script>
