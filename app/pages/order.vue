@@ -223,8 +223,29 @@ const { data: menuData } = await useFetch('/api/menu', {
 
 const selectedItem = ref(null)
 
-onMounted(() => {
-  const itemName = router.currentRoute.value.query.item
+onMounted(async () => {
+  const query = router.currentRoute.value.query
+
+  // Handle successful Stripe redirect
+  if (query.success === 'true' && query.session_id) {
+    try {
+      await $fetch('/api/stripe-confirm', {
+        params: { session_id: query.session_id },
+      })
+      orderPlaced.value = true
+      return
+    } catch (err) {
+      orderError.value = 'We could not confirm your order. Please contact support.'
+      return
+    }
+  }
+
+  // Handle canceled payment
+  if (query.canceled === 'true') {
+    orderError.value = 'Payment was canceled. You can try again.'
+  }
+
+  const itemName = query.item
 
   if (itemName && menuData.value) {
     selectedItem.value = menuData.value.find(item => item.name === itemName)
@@ -261,19 +282,27 @@ const completeOrder = async () => {
   }
 
   try {
-    await $fetch('/api/orders', {
+    const price = parseFloat(selectedItem.value.price.replace('$', ''))
+
+    const { url } = await $fetch('/api/stripe-checkout', {
       method: 'POST',
       body: {
         name: customerName.value,
         address: customerAddress.value,
         phone_number: customerPhone.value,
         menu_id: selectedItem.value.id,
+        menu_name: selectedItem.value.name,
+        menu_price: price,
+        quantity: quantity.value,
+        special_requests: specialRequests.value,
       },
     })
 
-    orderPlaced.value = true
+    if (url) {
+      window.location.href = url
+    }
   } catch (error) {
-    orderError.value = 'We could not place your order. Please try again.'
+    orderError.value = 'We could not process your payment. Please try again.'
   }
 }
 </script>
